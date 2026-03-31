@@ -1,0 +1,659 @@
+/*
+ * Global styles for Spell Slot Manager.
+ *
+ * Tailwind handles layout/spacing/colour utilities. This file handles:
+ *   - Google Fonts import
+ *   - CSS custom-property theme variables (set dynamically via applyTheme)
+ *   - Keyframe animations that Tailwind cannot express
+ *   - Complex pseudo-element / multi-state component classes that would be
+ *     impractical as Tailwind utilities (slot-circle, slot-square, d20-badge, etc.)
+ *   - Scrollbar styling
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap");
+
+/* ── CSS Variables (dark defaults; overridden at runtime by applyTheme) ──── */
+:root {
+  --bg: #0e0e14;
+  --bg2: #13131a;
+  --bg3: #18181f;
+  --surface: #1c1c25;
+  --border: #2e2e3f;
+  --text: #e8e8f0;
+  --text-dim: #7a7a96;
+  --text-faint: #3f3f55;
+  --accent: #8b8bcc;
+  --accent-glow: #8b8bcc;
+  --accent-dim: #8b8bcc22;
+  --slot: #00f0f0;
+  --slot-glow: #00d4d4;
+  --slot-dim: #00f0f022;
+  --highmag: #f59e0b;
+  --highmag-glow: #d97706;
+  --highmag-dim: #f59e0b22;
+  --cantrip: #7f79f7;
+  --success: #34d399;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --pact: #ff00ff;
+  --pact-glow: #cc00cc;
+  --pact-dim: #ff00ff22;
+  --arcanum: #ff00ff;
+  --arcanum-dim: #ff00ff22;
+}
+
+/* ── Base reset ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: var(--bg);
+}
+input,
+select,
+textarea {
+  outline: none;
+}
+input[type="number"]::-webkit-inner-spin-button {
+  opacity: 1;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-glow);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px var(--slot-glow);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--slot-glow);
+  }
+}
+@keyframes highmag-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px var(--highmag-glow);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--highmag-glow);
+  }
+}
+@keyframes pact-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 8px var(--pact-glow);
+  }
+  50% {
+    box-shadow: 0 0 22px var(--pact-glow);
+  }
+}
+@keyframes roll-pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes flash-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+@keyframes cast-result-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Cast Result Overlay ─────────────────────────────────────────────────── */
+.cast-result-overlay {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--surface);
+  border: 1px solid var(--slot);
+  border-radius: 12px;
+  z-index: 300;
+  width: min(320px, 90vw);
+  box-shadow: 0 0 30px var(--slot-dim);
+  animation: cast-result-in 0.22s ease-out;
+  overflow: hidden;
+}
+.cast-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.9rem;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.cast-result-body {
+  padding: 0.7rem 0.9rem;
+}
+.cast-result-total {
+  font-family: "Cinzel", serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--slot);
+  line-height: 1;
+}
+.cast-result-breakdown {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 0.2rem;
+  line-height: 1.5;
+}
+.cast-result-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.cast-result-stat-val {
+  font-family: "Cinzel", serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* ── D20 Badge ───────────────────────────────────────────────────────────── */
+.d20-badge {
+  font-family: "Cinzel", serif;
+  font-size: 1.1rem;
+  font-weight: 900;
+  min-width: 36px;
+  text-align: center;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  border: 2px solid;
+  line-height: 1.2;
+}
+.d20-badge.crit {
+  border-color: var(--success);
+  color: var(--success);
+  background: var(--success) 22;
+  box-shadow: 0 0 10px var(--success);
+}
+.d20-badge.miss {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger) 22;
+}
+.d20-badge.hit {
+  border-color: var(--slot);
+  color: var(--slot);
+  background: var(--slot-dim);
+}
+
+/* ── Slot Circles (regular spell slots) ──────────────────────────────────── */
+.slot-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.slot-circle::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--slot);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  transform: scale(0.5);
+  box-shadow: 0 0 8px var(--slot-glow);
+}
+.slot-circle.filled {
+  border-color: var(--slot);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+.slot-circle.filled::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.slot-circle:hover:not(.filled) {
+  border-color: var(--slot-glow);
+  background: var(--slot-dim);
+}
+.slot-circle.filled:hover {
+  border-color: var(--danger);
+  animation: none;
+}
+.slot-circle.filled:hover::after {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+
+/* High-magic gold variant */
+.slot-circle.highmag::after {
+  background: var(--highmag);
+  box-shadow: 0 0 8px var(--highmag-glow);
+}
+.slot-circle.highmag.filled {
+  border-color: var(--highmag);
+  animation: highmag-glow 3s ease-in-out infinite;
+}
+.slot-circle.highmag:hover:not(.filled) {
+  border-color: var(--highmag-glow);
+  background: var(--highmag-dim);
+}
+.slot-circle.highmag.filled:hover {
+  border-color: var(--danger);
+  animation: none;
+}
+
+/* ── Slot Squares (pact slots) ───────────────────────────────────────────── */
+.slot-square {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  border: 2px solid var(--pact-dim);
+  background: var(--bg2);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.slot-square::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--pact);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  transform: scale(0.5);
+  box-shadow: 0 0 10px var(--pact-glow);
+}
+.slot-square.filled {
+  border-color: var(--pact);
+  animation: pact-pulse 2.5s ease-in-out infinite;
+}
+.slot-square.filled::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.slot-square:hover:not(.filled) {
+  border-color: var(--pact-glow);
+  background: var(--pact-dim);
+}
+.slot-square.filled:hover {
+  border-color: var(--danger);
+  animation: none;
+}
+.slot-square.filled:hover::after {
+  background: var(--danger);
+  box-shadow: 0 0 8px var(--danger);
+}
+
+/* ── Toggle ──────────────────────────────────────────────────────────────── */
+.toggle-track {
+  width: 44px;
+  height: 24px;
+  background: var(--border);
+  border-radius: 12px;
+  transition: background 0.25s;
+  position: relative;
+  cursor: pointer;
+}
+.toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--text-dim);
+  border-radius: 50%;
+  transition:
+    transform 0.25s,
+    background 0.25s;
+}
+.toggle-track.on {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+}
+.toggle-track.on .toggle-thumb {
+  transform: translateX(20px);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ── Prepare Toggle ──────────────────────────────────────────────────────── */
+.prepare-toggle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.18s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.prepare-toggle.prepared {
+  border-color: var(--slot);
+  background: var(--slot);
+  box-shadow: 0 0 6px var(--slot-glow);
+}
+.prepare-toggle.prepared::after {
+  content: "✓";
+  font-size: 0.65rem;
+  color: white;
+}
+.prepare-toggle:hover {
+  border-color: var(--slot);
+}
+
+/* ── Spell level/badge labels ────────────────────────────────────────────── */
+.spell-level-tag {
+  display: inline-block;
+  font-family: "Cinzel", serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  border: 1px solid;
+}
+.spell-level-tag.cantrip {
+  border-color: var(--cantrip);
+  color: var(--cantrip);
+  background: transparent;
+}
+.spell-level-tag.leveled {
+  border-color: var(--slot);
+  color: var(--slot);
+  background: var(--slot-dim);
+}
+
+/* ── Spell row grid (used in both LevelCard and SlotsTab) ────────────────── */
+.spell-group-col-headers,
+.spell-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 56px 70px 80px 80px;
+  gap: 0.5rem;
+  align-items: center;
+}
+.spell-group-col-headers {
+  padding: 0.3rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.spell-row {
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.spell-row:last-child {
+  border-bottom: none;
+}
+.spell-row:hover {
+  background: var(--surface);
+}
+.spell-row.unprepared {
+  opacity: 0.45;
+}
+
+.spell-col-label {
+  font-family: "Cinzel", serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  text-align: center;
+}
+.spell-row-name {
+  font-family: "Cinzel", serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+.spell-row-sub {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  font-style: italic;
+}
+.spell-row-val {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+.spell-row-val.hit {
+  color: var(--danger);
+}
+.spell-row-val.dc {
+  color: var(--warn);
+}
+.spell-row-val.effect {
+  text-align: right;
+  font-size: 0.78rem;
+}
+.spell-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+.spell-name-cell:hover .spell-row-name {
+  color: var(--slot);
+}
+.conc-diamond {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--warn);
+  transform: rotate(45deg);
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* ── Cast Button ─────────────────────────────────────────────────────────── */
+.cast-btn {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.18s;
+  border: 1px solid var(--slot);
+  background: var(--slot-dim);
+  color: var(--slot);
+  white-space: nowrap;
+  width: 100%;
+  text-align: center;
+}
+.cast-btn:hover {
+  background: var(--slot);
+  color: white;
+  box-shadow: 0 0 10px var(--slot-glow);
+}
+.cast-btn.cantrip {
+  border-color: var(--cantrip);
+  background: var(--cantrip) 11;
+  color: var(--cantrip);
+}
+.cast-btn.cantrip:hover {
+  background: var(--cantrip);
+  color: white;
+  box-shadow: 0 0 10px var(--cantrip);
+}
+.cast-btn.arcanum {
+  border-color: var(--arcanum);
+  background: var(--arcanum-dim);
+  color: var(--arcanum);
+}
+.cast-btn.arcanum:hover {
+  background: var(--arcanum);
+  color: white;
+  box-shadow: 0 0 10px var(--arcanum);
+}
+
+/* ── Roll result ─────────────────────────────────────────────────────────── */
+.roll-result-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+.roll-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.roll-result-title {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.roll-result-body {
+  padding: 0.75rem 0.9rem;
+}
+.roll-result-total {
+  font-family: "Cinzel", serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: var(--slot);
+  line-height: 1;
+}
+.roll-breakdown {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+.roll-pop {
+  animation: roll-pop 0.3s ease-out;
+}
+
+/* ── Spell Detail Modal helpers ──────────────────────────────────────────── */
+.sd-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+.sd-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.sd-row:last-child {
+  border-bottom: none;
+}
+.sd-label {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+.sd-val {
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.4;
+}
+.sd-roll-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+.sd-roll-type {
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+.sd-roll-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0.9rem;
+}
+.sd-roll-num {
+  font-family: "Cinzel", serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--slot);
+  min-width: 70px;
+  text-align: center;
+  line-height: 1;
+}
+.sd-roll-sub {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-style: italic;
+}
